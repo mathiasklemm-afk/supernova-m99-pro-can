@@ -1,6 +1,6 @@
 # Supernova M99 Pro (Greyp OEM) - CAN Bus Controller
 
-Ein ESP32-basiertes Firmware-Projekt, um die **Supernova M99 Pro (Greyp OEM Edition)** über den CAN-Bus mit einem ESP32-C3 anzusteuern. Der Aufbau wurde auf dem Labortisch und im eingebauten Zustand an einem Fahrrad erprobt.
+Ein ESP32-basiertes Firmware-Projekt, um die **Supernova M99 Pro (Greyp OEM Edition)** über den CAN-Bus mit einem ESP32-C3 anzusteuern. Der Aufbau wurde im Labor erprobt und läuft im eingebauten Zustand an einem **E‑Bike mit Bosch-CAN**. Die Lampe bleibt die Greyp-OEM-Ausführung. Der ESP32-C3 liefert die CAN-Nachrichten, die sie vom ursprünglichen Greyp-System erwartet.
 
 Da die Greyp-Version der M99 Pro auf proprietäre CAN-Signale des E-Bikes angewiesen ist und sich ohne diese weigert einzuschalten, emuliert dieses Projekt den Motor-/Batterie-Controller. Es hält die Lampe mit zyklischen Heartbeats am Leben und bietet eine hoch entwickelte Logik für den Fernlicht-Schalter und den internen Lichtsensor.
 
@@ -118,7 +118,7 @@ Die Firmware kommuniziert im Standard 11-Bit CAN (500 kBit/s).
 
 Zwei neue CAN-Transceiver-Module verursachten im Labor Fehler. Die Anzeige in TSMaster mit CANable blieb stehen. Am ESP32-C3 zeigte das serielle Log wiederholt `TWAI Bus-Off`; auf dem Bus war der Tastendruck auf `0x170` sichtbar, aber `0x167` änderte sich dabei nicht.
 
-Mit einem funktionsfähigen CAN-Transceiver lief der Laboraufbau mit ESP32 und CANable ohne einen weiteren CAN-Knoten. Anschließend funktionierte die Steuerung auch im eingebauten Fahrrad. Die aktive Firmware und TSMaster waren für diese Diagnose auf 500 kbit/s eingestellt.
+Mit einem funktionsfähigen CAN-Transceiver lief der Laboraufbau mit ESP32 und CANable ohne einen weiteren CAN-Knoten. Anschließend funktionierte die Steuerung auch nach dem Einbau in das E‑Bike mit Bosch-CAN. Die aktive Firmware und TSMaster waren für diese Diagnose auf 500 kbit/s eingestellt.
 
 ## Lizenz
 
