@@ -40,6 +40,62 @@ Da die Greyp-Version der M99 Pro auf proprietäre CAN-Signale des E-Bikes angewi
 
 Der serielle Monitor verwendet den nativen USB-Serial/JTAG-Anschluss des ESP32-C3. GPIO20 und GPIO21 sind für den CAN-Transceiver reserviert.
 
+### Schaltplan
+
+```mermaid
+flowchart LR
+    subgraph ESP["ESP32-C3"]
+        E21["GPIO21 · TX"]
+        E20["GPIO20 · RX"]
+        E3V["3V3"]
+        EG["GND"]
+    end
+
+    subgraph TRANS["WCMCU-230 · SN65HVD230"]
+        CTX["CTX"]
+        CRX["CRX"]
+        VCC["3V3"]
+        TG["GND"]
+        CH["CAN-H"]
+        CL["CAN-L"]
+    end
+
+    subgraph M99["Supernova M99 Pro · Greyp OEM"]
+        LH["CAN-H"]
+        LL["CAN-L"]
+        LV["VCC"]
+        LG["GND"]
+    end
+
+    subgraph POWER["Lampenversorgung"]
+        VP["Plus"]
+        VM["Minus"]
+    end
+
+    subgraph PROBE["CANable · optional für TSMaster"]
+        PH["CAN-H"]
+        PL["CAN-L"]
+        PG["GND"]
+    end
+
+    E21 --> CTX
+    CRX --> E20
+    E3V --- VCC
+    EG --- TG
+    CH --- LH
+    CL --- LL
+    TG --- LG
+    VP --- LV
+    VM --- LG
+    CH --- PH
+    CL --- PL
+    TG --- PG
+```
+
+Die Lampe erhält ihre Versorgung am VCC-Anschluss aus der passenden Lampenversorgung. ESP32, Transceiver, Lampe und Messadapter teilen sich die Masse. Der CANable wird über USB versorgt und zum Mithören parallel an CAN-H und CAN-L angeschlossen. Sein 5-V-Ausgang bleibt frei.
+
+Der Plan zeigt die Verbindungen nach Pinbeschriftung. Die physische Reihenfolge der Pins richtet sich nach dem verwendeten Stecker und der Platine.
+
 ## Kompilieren & Flashen
 
 Dieses Projekt nutzt [PlatformIO](https://platformio.org/).
