@@ -1,0 +1,69 @@
+# Supernova M99 Pro (Greyp OEM) - CAN Bus Controller
+
+Ein ESP32-basiertes Firmware-Projekt, um die **Supernova M99 Pro (Greyp OEM Edition)** über den CAN-Bus mit einem ESP32-C3 anzusteuern. Der Aufbau wurde auf dem Labortisch und im eingebauten Zustand an einem Fahrrad erprobt.
+
+Da die Greyp-Version der M99 Pro auf proprietäre CAN-Signale des E-Bikes angewiesen ist und sich ohne diese weigert einzuschalten, emuliert dieses Projekt den Motor-/Batterie-Controller. Es hält die Lampe mit zyklischen Heartbeats am Leben und bietet eine hoch entwickelte Logik für den Fernlicht-Schalter und den internen Lichtsensor.
+
+## Features
+
+*   **Motor Simulator (Heartbeats):** Sendet zyklisch (alle 100ms) die benötigten Batterie- (0x402) und Geschwindigkeitsdaten (0x201), damit die Lampe aktiv bleibt.
+*   **Intelligente Taster-Logik:** Erkennt den originalen Supernova-Fernlichtschalter (Flankenerkennung über CAN-ID `0x170`, Bit `0x80`).
+    *   **Kurzer Klick:** Schaltet Lichtmodi um (Auto-Override oder manuell).
+    *   **Langer Klick (3 Sek.):** Wechselt zwischen **Smart-Auto** und **Rein Manuellem Modus** (bestätigt durch 3x visuelles Flackern der Lampe).
+*   **Smarte Software-Automatik (Standard):**
+    *   Nutzt den internen Lichtsensor der Lampe mit einer **1-sekündigen Hysterese-Verzögerung**, um nervöses Flackern (z. B. durch Alleen oder Straßenlaternen) zu verhindern.
+    *   **Tag-Modus:** Startet im Standlicht (DRL). Taster toggelt zwischen DRL und manuellem Abblendlicht (Modus 2). **Hinweis:** Einmal aktiviert, bleibt das Abblendlicht als Override an, bis es manuell zurückgeschaltet wird.
+    *   **Nacht-Modus:** Schaltet automatisch auf Abblendlicht. Taster toggelt zwischen Abblend- und Fernlicht.
+    *   **Auto-Sicherheit:** Beim Verlassen von Dunkelheit regelt nur das Fernlicht automatisch auf Abblendlicht zurück. Das Abblendlicht bleibt als Sicherheitsfaktor aktiv.
+*   **Manueller Modus:** Deaktiviert alle Sensoren für maximale Kontrolle.
+    *   **Zyklus:** Standlicht (1) -> 1x Klick -> Abblendlicht (2) -> 1x Klick -> Fernlicht (3) -> 1x Klick -> Abblendlicht (2)...
+    *   **Ausschalten:** Im Abblendlicht (2) führt ein **Double-Click** (2x kurz drücken) zurück in das Standlicht (1).
+    *   **Umschalten:** 3s Fernlicht-Taster halten wechselt zurück in den Smart-Auto Modus.
+
+## Hardware-Anforderungen
+
+*   **Mikrocontroller:** ESP32-C3 (PlatformIO-Ziel `esp32-c3-devkitm-1`)
+*   **CAN-Transceiver:** WCMCU-230 mit SN65HVD230 (3,3 V)
+*   **Lampe:** Supernova M99 Pro in der Greyp OEM Version (4-poliger Anschluss: VCC, GND, CAN-High, CAN-Low)
+*   **Spannung:** Die M99 Pro benötigt eine kräftige Spannungsversorgung (oft 12V bis 48V). Achtung: Logikpegel des ESP32 sind 3.3V!
+
+## Verkabelung (Pinout)
+
+| ESP32-C3 Pin | WCMCU-230 Pin | Funktion |
+| :--- | :--- | :--- |
+| 3V3 | 3V3 | Stromversorgung (nicht mit 5 V versorgen) |
+| GND | GND | Masse |
+| GPIO21 | CTX | CAN TX vom ESP32-C3 zum Transceiver |
+| GPIO20 | CRX | CAN RX vom Transceiver zum ESP32-C3 |
+| — | CANH | CAN-High zur Lampe |
+| — | CANL | CAN-Low zur Lampe |
+
+Der serielle Monitor verwendet den nativen USB-Serial/JTAG-Anschluss des ESP32-C3. GPIO20 und GPIO21 sind für den CAN-Transceiver reserviert.
+
+## Kompilieren & Flashen
+
+Dieses Projekt nutzt [PlatformIO](https://platformio.org/).
+1. Klonen des Repositories.
+2. In VS Code / PlatformIO öffnen.
+3. Der interne TWAI-Controller des ESP32-C3 wird verwendet; eine externe CAN-Bibliothek ist nicht nötig.
+4. Auf den ESP32 kompilieren und hochladen.
+
+## Protokoll-Details (Reverse Engineered)
+
+Die Firmware kommuniziert im Standard 11-Bit CAN (500 kBit/s).
+*   **TX 0x402:** Batterie-Status (Byte 0 = 100%).
+*   **TX 0x201:** Geschwindigkeits-Signal (Byte 0/1 = ~30 km/h).
+*   **TX 0x167:** Lampen-Befehl (Byte 0: 0=Aus, 1=Standlicht, 2=Abblend, 3=Fernlicht).
+*   **RX 0x170:** Sensor / Taster Status der Lampe.
+    *   `Byte 0`: Bit `0x80` signalisiert den Taster-Status.
+    *   `Byte 1`: Helligkeitswert des Lichtsensors (0 = dunkel, 255 = hell).
+
+## Fehlerdiagnose aus dem Labor
+
+Zwei neue CAN-Transceiver-Module verursachten im Labor Fehler. Die Anzeige in TSMaster mit CANable blieb stehen. Am ESP32-C3 zeigte das serielle Log wiederholt `TWAI Bus-Off`; auf dem Bus war der Tastendruck auf `0x170` sichtbar, aber `0x167` änderte sich dabei nicht.
+
+Mit einem funktionsfähigen CAN-Transceiver lief der Laboraufbau mit ESP32 und CANable ohne einen weiteren CAN-Knoten. Anschließend funktionierte die Steuerung auch im eingebauten Fahrrad. Die aktive Firmware und TSMaster waren für diese Diagnose auf 500 kbit/s eingestellt.
+
+## Lizenz
+
+Der Quellcode steht unter der [MIT-Lizenz](LICENSE).
