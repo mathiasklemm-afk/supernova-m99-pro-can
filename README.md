@@ -123,5 +123,3 @@ Mit einem funktionsfähigen CAN-Transceiver lief der Laboraufbau mit ESP32 und C
 ## Lizenz
 
 Für Quellcode, Firmware und begleitende Projektdokumentation gilt die [Supernova M99 Pro CAN Noncommercial License](LICENSE). Nutzung, Änderungen und Weitergabe sind nur für nichtkommerzielle Zwecke erlaubt. Kommerzielle Nutzung, etwa in Verkaufsprodukten, bei bezahlten Dienstleistungen oder für geschäftliche Zwecke mit kommerziellem Vorteil, erfordert die vorherige schriftliche Zustimmung der jeweiligen Rechteinhaber.
-
-Für bereits unter der MIT-Lizenz veröffentlichte Fassungen gelten die damals erteilten Rechte weiter.
