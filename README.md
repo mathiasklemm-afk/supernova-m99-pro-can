@@ -8,6 +8,11 @@
 
 *ESP32-C3 CAN-bus controller for the Supernova M99 Pro Greyp OEM e-bike headlight, with automatic and manual lighting modes.*
 
+> [!TIP]
+> **Feedback erwünscht!** Möchtest du die Firmware ausprobieren? Teile bitte schon vor dem Download kurz dein Lampenmodell und Vorhaben mit. Nach dem Test freuen wir uns über deine Erfahrungen – auch über Probleme.
+>
+> [💬 Feedback geben / Share feedback](https://github.com/mathiasklemm-afk/supernova-m99-pro-can/issues/new?title=Feedback%3A%20Supernova%20M99%20Pro&body=%23%23%23%20Lampe%20%2F%20Headlight%0AModell%2C%20OEM-Version%20%2F%20Model%2C%20OEM%20version%3A%0A%0A%23%23%23%20Aufbau%20%2F%20Setup%0AE-Bike-System%20und%20CAN-Hardware%20%2F%20E-bike%20system%20and%20CAN%20hardware%3A%0A%0A%23%23%23%20Vorhaben%20oder%20Test%20%2F%20Intended%20use%20or%20test%0AWas%20m%C3%B6chtest%20du%20testen%3F%20Was%20hat%20funktioniert%2C%20was%20nicht%3F%20%2F%20What%20do%20you%20want%20to%20test%2C%20what%20worked%20or%20didn't%3F%0A%0A%23%23%23%20Hinweise%20%2F%20Suggestions%0A%0A) · Takes just a minute. Please tell us your lamp model, setup and test results.
+
 [Funktionsweise](#funktionen) · [Hardware](#hardware) · [Schaltplan](#schaltplan) · [Installation](#installation) · [CAN-Protokoll](#can-protokoll) · [Lizenz](#lizenz)
 
 ## Funktionen
